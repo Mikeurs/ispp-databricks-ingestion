@@ -15,40 +15,6 @@ from databricks import sql
 
 logger = logging.getLogger("AZURE_BLOB")
 
-def fetch_data_from_postgres(host, port, database, user, password, query):
-    """
-    Fetch data from PostgreSQL and return as a Pandas DataFrame.
-    
-    Parameters:
-        host (str): PostgreSQL host.
-        port (str): PostgreSQL port.
-        database (str): PostgreSQL database name.
-        user (str): PostgreSQL username.
-        password (str): PostgreSQL password.
-        query (str): SQL query to execute.
-    
-    Returns:
-        pd.DataFrame: DataFrame containing the query results.
-    """
-    try:
-        # Connect to PostgreSQL
-        conn = psycopg.connect(
-            host=host,
-            port=port,
-            dbname=database,
-            user=user,
-            password=password
-        )
-        # Execute query and load data into a DataFrame
-        df = pd.read_sql_query(query, conn)
-        return df
-    except Exception as e:
-        logger.warning(f"Error fetching data from PostgreSQL: {e}")
-        raise
-    finally:
-        if conn:
-            conn.close()
-
 def write_parquet_to_azure(df, connection_string, container_name, blob_name):
     """
     Write a Pandas DataFrame as a Parquet file to Azure Blob Storage.
@@ -123,100 +89,6 @@ def copy_blob_to_archive(connection_string, container_name, blob_name,\
         logger.warning(f"Error copying blob to archive: {e}")
         raise
 
-def postgres_to_azure_wrapper(postgres_config, azure_config, sql_query, archive_config=None):
-    """
-    Wrapper function to fetch data from PostgreSQL and upload to Azure Blob Storage.
-    
-    Parameters:
-        postgres_config (dict): Dictionary containing PostgreSQL connection details.
-        azure_config (dict): Dictionary containing Azure Blob Storage details.
-        sql_query (str): SQL query to execute on PostgreSQL.
-    """
-    try:
-        # If archive_config is provided, copy the blob to the archive location
-        if archive_config:
-            copy_blob_to_archive(
-                connection_string=azure_config["connection_string"],
-                container_name=azure_config["container_name"],
-                blob_name=azure_config["blob_name"],
-                archive_container_name=archive_config["archive_container_name"],
-                archive_blob_name=archive_config["archive_blob_name"]
-            )
-            logger.info("Blob successfully copied to archive location.")
-
-        # Fetch data from PostgreSQL
-        df = fetch_data_from_postgres(
-            host=postgres_config["host"],
-            port=postgres_config["port"],
-            database=postgres_config["database"],
-            user=postgres_config["user"],
-            password=postgres_config["password"],
-            query=sql_query
-        )
-        logger.info("Data fetched from PostgreSQL successfully.")
-
-        # Write the data to Azure Blob Storage as a Parquet file
-        write_parquet_to_azure(
-            df=df,
-            connection_string=azure_config["connection_string"],
-            container_name=azure_config["container_name"],
-            blob_name=azure_config["blob_name"]
-        )
-    except Exception as e:
-        logger.warning(f"An error occurred: {e}")
-        raise
-
-def fetch_data_from_oracle(host, port, service_name, user, password, query, gva):
-    """
-    Fetch data from Oracle and return as a Pandas DataFrame.
-    
-    Parameters:
-        host (str): Oracle host.
-        port (str): Oracle port.
-        database (str): Oracle database name.
-        user (str): Oracle username.
-        password (str): Oracle password.
-        query (str): SQL query to execute.
-    
-    Returns:
-        pd.DataFrame: DataFrame containing the query results.
-    """
-    try:
-        # Initialize oracle driver
-        oracledb.init_oracle_client(driver_name="Oracle")
-        # Set tuning parameters
-        oracledb.defaults.prefetchrows = int(
-            os.getenv("oracledb.defaults.prefetchrows", default="100")
-        )
-        oracledb.defaults.arraysize = int(
-            os.getenv("oracledb.defaults.arraysize", default="10000")
-        )
-
-        # Connect to Oracle
-        conn = oracledb.connect(
-            host=host,
-            port=port,
-            service_name=service_name,
-            user=user,
-            password=password,
-        )
-        cursor = conn.cursor()
-        gva_statement = f"BEGIN APPS.INIT_GVA('{gva}'  ,'', 'NA/Dummy'); END;"
-        cursor.execute(gva_statement)
-
-        # Execute query and load data into a DataFrame
-        result = cursor.execute(query)
-        df = pd.DataFrame(result.fetchall(), columns=[col[0] for col in cursor.description])
-        if df.shape[0] == 0:
-            raise RuntimeError(
-            "No data returned from oracle database")      
-        return df
-    except Exception as e:
-        logger.warning(f"Error fetching data from Oracle: {e}")
-        raise
-    finally:
-        conn.close()
-
 def fetch_data_from_mssql(host, database, user, password, query):
     """
     Fetch data from MSSQL and return as a Pandas DataFrame.
@@ -256,50 +128,6 @@ def fetch_data_from_mssql(host, database, user, password, query):
     finally:
         if conn:
             conn.close()
-
-def oracle_to_azure_wrapper(oracle_config, azure_config, sql_query, gva, archive_config=None):
-    """
-    Wrapper function to fetch data from PostgreSQL and upload to Azure Blob Storage.
-    
-    Parameters:
-        oracle_config (dict): Dictionary containing Oracle connection details.
-        azure_config (dict): Dictionary containing Azure Blob Storage details.
-        sql_query (str): SQL query to execute on Oracle.
-    """
-    try:
-        # If archive_config is provided, copy the blob to the archive location
-        if archive_config:
-            copy_blob_to_archive(
-                connection_string=azure_config["connection_string"],
-                container_name=azure_config["container_name"],
-                blob_name=azure_config["blob_name"],
-                archive_container_name=archive_config["archive_container_name"],
-                archive_blob_name=archive_config["archive_blob_name"]
-            )
-            logger.info("Blob successfully copied to archive location.")
-
-        # Fetch data from Oracle
-        df = fetch_data_from_oracle(
-            host=oracle_config["host"],
-            port=oracle_config["port"],
-            service_name=oracle_config["service_name"],
-            user=oracle_config["user"],
-            password=oracle_config["password"],
-            query=sql_query,
-            gva = gva
-        )
-        logger.info("Data fetched from Oracle successfully.")
-
-        # Write the data to Azure Blob Storage as a Parquet file
-        write_parquet_to_azure(
-            df=df,
-            connection_string=azure_config["connection_string"],
-            container_name=azure_config["container_name"],
-            blob_name=azure_config["blob_name"]
-        )
-    except Exception as e:
-        logger.warning(f"An error occurred: {e}")
-        raise
 
 def mssql_to_azure_wrapper(mssql_config, azure_config, sql_query, archive_config=None):
     """
@@ -370,7 +198,8 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
         columns_info = cursor.execute(all_columns_sql)
         columns = [column[0] for column in columns_info.fetchall()]
         included_columns = [col for col in columns if col not in exclude_columns]
-        hash_expr = "SHA2(CONCAT_WS(',', " + ", ".join([f"COALESCE(CAST({col} AS STRING), '')" for col in included_columns]) + "), 256)"
+        hash_expr = "SHA2(CONCAT_WS(',', " + ", "\
+            .join([f"COALESCE(CAST({col} AS STRING), '')" for col in included_columns]) + "), 256)"
         #Create temporary view with the hash column
         hash_sql = f"""
             CREATE OR REPLACE TEMPORARY VIEW {temp_view_name}_with_hash AS 

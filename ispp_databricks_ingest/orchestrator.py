@@ -3,8 +3,6 @@
 import logging
 import datetime as dt
 from ispp_databricks_ingest.status import Status
-from ispp_databricks_ingest.db_parq_azure import postgres_to_azure_wrapper
-from ispp_databricks_ingest.db_parq_azure import oracle_to_azure_wrapper
 from ispp_databricks_ingest.db_parq_azure import mssql_to_azure_wrapper
 from ispp_databricks_ingest.db_parq_azure import merge_data_with_hash_sql
 
