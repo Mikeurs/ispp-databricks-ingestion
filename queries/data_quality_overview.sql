@@ -26,4 +26,4 @@ updated_by,
 locked,
 restricted,
 obsoleted
-FROM dmpp_uat.data_quality_overview;
+FROM dmpp_prod.data_quality_overview;

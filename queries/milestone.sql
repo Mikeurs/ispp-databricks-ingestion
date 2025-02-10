@@ -22,4 +22,4 @@ obsoleted,
 plan_extra_date,
 external_data_inclusion,
 planned_ext_data_date
-FROM dmpp_uat.milestone;
+FROM dmpp_prod.milestone;

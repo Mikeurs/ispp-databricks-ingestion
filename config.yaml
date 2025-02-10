@@ -1,5 +1,5 @@
 workbench:
-  log_dir: ~/devlogs/dsdi_databricks_ingest
+  log_dir: ~/devlogs/ispp_databricks_ingest
   fernet_key: ~/.fernet_key
   email_recipients:
    - ravi.ruthala@beigene.com
@@ -47,7 +47,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
     - parq: F_EXTERNAL_RECON.parquet
       blob: "F_EXTERNAL_RECON"
       file_ext: ".parquet"
@@ -55,7 +55,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
     - parq: F_LLRR_ISSUE.parquet
       blob: "F_LLRR_ISSUE"
       file_ext: ".parquet"
@@ -71,7 +71,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
     - parq: F_SUBJ_INFO_SUPP.parquet
       blob: "F_SUBJ_INFO_SUPP"
       file_ext: ".parquet"
@@ -79,7 +79,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
     - parq: INFO_EXTERNAL_SOURCE.parquet
       blob: "INFO_EXTERNAL_SOURCE"
       file_ext: ".parquet"
@@ -87,7 +87,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
     - parq: F_SAFETY_QUERY_RPT.parquet
       blob: "F_SAFETY_QUERY_RPT"
       file_ext: ".parquet"
@@ -95,7 +95,7 @@ workbench:
       archive_fldr: "/mnt/usrfiles/bgcrh/biostat/shannon.lewis/rtdc_alert/archive/"
       container: "rtdca/rtdca_vol/inbound/"
       az_stroage_acc: "bgnedsdidev"
-      active: true
+      active: false
   ctms:
       host: "10.67.1.6"
       port: 1521
@@ -103,6 +103,12 @@ workbench:
       user: "DSDI"
       password: "cedar_pw"
       gva: "CTMS_CDA"
+      active: true
+  dmpp:
+      host: "bg-global-ispp-db.cijvcub5gps8.us-west-2.rds.amazonaws.com"
+      dbname: "dmpp"
+      user: "dsdi_prod_user"
+      password: "ispp_pw"
       active: true
   dsdi_catalog:
       host: "adb-1291639392303336.16.azuredatabricks.net"
@@ -114,7 +120,7 @@ workbench:
       db_sp_client_secret: "dsdi_sp_key"
       job_id: 544735596674468
       databricks_int_url: "https://adb-1291639392303336.16.azuredatabricks.net"
-      active: true
+      active: false
   queries:
     ctms:
      - file: queries/ctms_compound.sql
@@ -127,7 +133,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "compound_row_id"       
        temp_view: "ctms_compound_temp"
-       active: true
+       active: false
      - file: queries/ctms_milestones.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -138,7 +144,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: null      
        temp_view: "ctms_milestones_temp"
-       active: true
+       active: false
      - file: queries/ctms_regions.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -149,7 +155,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "ctms_region_row_id"       
        temp_view: "ctms_regions_temp"
-       active: true
+       active: false
      - file: queries/ctms_study_sites.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -160,7 +166,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "site_row_id"       
        temp_view: "ctms_study_sites_temp"
-       active: true
+       active: false
      - file: queries/ctms_study_subject_status.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -171,7 +177,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "subj_row_id"       
        temp_view: "ctms_ctms_study_subject_status_temp"
-       active: true
+       active: false
      - file: queries/ctms_study.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -182,7 +188,7 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "ctms_study_row_id"       
        temp_view: "ctms_study_temp"
-       active: true
+       active: false
      - file: queries/ctms_team_members.sql
        container: "dsdi-volumes/dsdi_ingestion/ctms"
        archive_container: "dsdi-volumes/dsdi_ingestion/ctms/archive"
@@ -193,6 +199,51 @@ workbench:
        exclude_columns: "[ETL_BY,ETL_AT]"
        merge_key: "pos_row_id"       
        temp_view: "ctms_team_members_temp"
+       active: false
+    dmpp:
+     - file: queries/data_quality_overview.sql
+       container: "dsdi-volumes/dsdi_ingestion/dmpp"
+       archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
+       az_stroage_acc: "bgnedsdidev"
+       az_blob_key: "rtdca_azure_blob_key"
+       target_table: "dev_dsdicatalog.dsdi_dmpp.data_quality_overview"
+       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
+       exclude_columns: None
+       merge_key: "id"       
+       temp_view: "data_quality_overview_temp"
+       active: true
+     - file: queries/migration.sql
+       container: "dsdi-volumes/dsdi_ingestion/dmpp"
+       archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
+       az_stroage_acc: "bgnedsdidev"
+       az_blob_key: "rtdca_azure_blob_key"
+       target_table: "dev_dsdicatalog.dsdi_dmpp.migration"
+       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
+       exclude_columns: None
+       merge_key: "id"       
+       temp_view: "migration_temp"
+       active: true
+     - file: queries/milestone.sql
+       container: "dsdi-volumes/dsdi_ingestion/dmpp"
+       archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
+       az_stroage_acc: "bgnedsdidev"
+       az_blob_key: "rtdca_azure_blob_key"
+       target_table: "dev_dsdicatalog.dsdi_dmpp.milestone"
+       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
+       exclude_columns: None
+       merge_key: "id"       
+       temp_view: "milestone_temp"
+       active: true
+     - file: queries/project.sql
+       container: "dsdi-volumes/dsdi_ingestion/dmpp"
+       archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
+       az_stroage_acc: "bgnedsdidev"
+       az_blob_key: "rtdca_azure_blob_key"
+       target_table: "dev_dsdicatalog.dsdi_dmpp.project"
+       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
+       exclude_columns: None
+       merge_key: "id"       
+       temp_view: "project_temp"
        active: true
 dev:
   log_dir: /mnt/usrfiles/bgcrh/support/dsdi_test/dsdi_databricks_ingest/logs

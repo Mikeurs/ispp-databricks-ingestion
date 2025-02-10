@@ -34,4 +34,4 @@ cedar_sas_num,
 pa_version, 
 pa_date, 
 first_patient_date
-FROM dmpp_uat.migration;
+FROM dmpp_prod.migration;
