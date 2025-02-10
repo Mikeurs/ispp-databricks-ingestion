@@ -6,10 +6,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY config.yaml pyproject.toml secrets ./
-COPY dsdi_databricks_ingest ./dsdi_databricks_ingest/
-COPY azcopy_linux_amd64 ./azcopy_linux_amd64/
+COPY ispp_databricks_ingest ./ispp_databricks_ingest/
 RUN mkdir -m 777 /tmp/azcopy
 ENV AZCOPY_JOB_PLAN_LOCATION=/tmp/azcopy/jobs-plan
 ENV AZCOPY_LOG_LOCATION=/tmp/azcopy/logs
 
-ENTRYPOINT ["python", "-m", "dsdi_databricks_ingest"]
+ENTRYPOINT ["python", "-m", "ispp_databricks_ingest"]
