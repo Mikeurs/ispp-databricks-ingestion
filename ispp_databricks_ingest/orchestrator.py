@@ -87,8 +87,7 @@ def orchestrate(config: dict, secrets: dict) -> None:
                     continue
 
         else:
-            raise ValueError("Unrecognized source database in config")
-    
+            raise ValueError("Unrecognized source database in config")    
     # closing source connection and update
     Status.write_process_status()
     Status.close()

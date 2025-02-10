@@ -6,9 +6,7 @@ to parquet and upload to Azure Blob Storage
 import logging
 import os
 import pandas as pd
-import psycopg
 import pyodbc
-import oracledb
 from azure.storage.blob import BlobServiceClient
 from databricks import sql
 
@@ -45,7 +43,8 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
 
             logger.info(f"Parquet file successfully uploaded to Azure Blob Storage: {blob_name}")
         else:
-            logger.info(f"Parquet file not uploaded to Azure Blob Storage: {blob_name} due to count mismatch")
+            logger.info(f"Parquet file not uploaded to Azure Blob Storage:\
+                 {blob_name} due to count mismatch")
             raise ValueError ("Source row counts do not match target rows")
 
     except Exception as e:
@@ -171,10 +170,16 @@ def mssql_to_azure_wrapper(mssql_config, azure_config, sql_query, archive_config
         logger.warning(f"An error occurred: {e}")
         raise
 
-def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_path, server_hostname,\
-                                         http_path, access_token, exclude_columns=None):
+def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_path,\
+               server_hostname, http_path, access_token, exclude_columns=None):
+    """
+    Merge function to merge data or truncate load.
+    
+    Parameters:
+        
+    """
     #Create temp view with a hash column
-    try:    
+    try:
         connection = sql.connect(server_hostname=server_hostname,
                                 http_path=http_path,
                                 access_token=access_token)
@@ -191,8 +196,7 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
             SELECT * FROM parquet.`{parquet_path}`
         """
         cursor.execute(load_sql)
-        logger.info(f"Temp view {temp_view_name} is created successfully")
-        
+        logger.info(f"Temp view {temp_view_name} is created successfully")        
         # Generate hash column excluding specified columns
         all_columns_sql = f"DESCRIBE {temp_view_name}"
         columns_info = cursor.execute(all_columns_sql)
@@ -214,7 +218,7 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
             truncate_statement = f"TRUNCATE TABLE {target_table}"
             cursor.execute(truncate_statement)
             logger.info(f"Target table {target_table} truncated")
-            insert_statement = f"INSERT INTO {target_table} SELECT * FROM {temp_view_name}_with_hash"
+            insert_statement=f"INSERT INTO {target_table} SELECT * FROM {temp_view_name}_with_hash"
             cursor.execute(insert_statement)
             logger.info(f"Data inserted into table {target_table}")
         else:
