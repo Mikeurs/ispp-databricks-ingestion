@@ -46,4 +46,4 @@ locked,
 restricted,
 obsoleted,
 ldr
-FROM dmpp_prod.project;
+FROM dmpp_prod.project
