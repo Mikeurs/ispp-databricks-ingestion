@@ -60,7 +60,7 @@ workbench:
        temp_view: "project_temp"
        active: true
 dev:
-  log_dir: /mnt/usrfiles/bgcrh/support/dsdi_test/dsdi_databricks_ingest/logs
+  log_dir: /mnt/usrfiles/bgcrh/support/dsdi_test/ispp_databricks_ingest/logs
   fernet_key: /.fernet_key
   email_recipients:
    - dsoe_si@beigene.com
@@ -142,8 +142,8 @@ test:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.data_quality_overview"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
+       target_table: "val_dsdicatalog.dsdi_dmpp.data_quality_overview"
+       table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "data_quality_overview_temp"
@@ -153,8 +153,8 @@ test:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.migration"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
+       target_table: "val_dsdicatalog.dsdi_dmpp.migration"
+       table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "migration_temp"
@@ -164,8 +164,8 @@ test:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.milestone"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
+       target_table: "val_dsdicatalog.dsdi_dmpp.milestone"
+       table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "milestone_temp"
@@ -175,14 +175,14 @@ test:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.project"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
+       target_table: "val_dsdicatalog.dsdi_dmpp.project"
+       table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "project_temp"
        active: true
 prod:
-  log_dir: /mnt/usrfiles/bgcrh/support/RAdmin/DATA_EXECUTION_LOGS/dsdi_databricks_INGEST
+  log_dir: /mnt/usrfiles/bgcrh/support/RAdmin/DATA_EXECUTION_LOGS/ispp_databricks_ingest
   fernet_key: /.fernet_key
   email_recipients:
    - DSOE_SI@beigene.com
@@ -203,8 +203,8 @@ prod:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.data_quality_overview"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
+       target_table: "prod_dsdicatalog.dsdi_dmpp.data_quality_overview"
+       table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "data_quality_overview_temp"
@@ -214,8 +214,8 @@ prod:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.migration"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
+       target_table: "prod_dsdicatalog.dsdi_dmpp.migration"
+       table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "migration_temp"
@@ -225,8 +225,8 @@ prod:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.milestone"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
+       target_table: "prod_dsdicatalog.dsdi_dmpp.milestone"
+       table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "milestone_temp"
@@ -236,8 +236,8 @@ prod:
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
        az_stroage_acc: "bgnedsdidev"
        az_blob_key: "rtdca_azure_blob_key"
-       target_table: "dev_dsdicatalog.dsdi_dmpp.project"
-       table_path: "/Volumes/dev_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
+       target_table: "prod_dsdicatalog.dsdi_dmpp.project"
+       table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
        exclude_columns: None
        merge_key: "id"       
        temp_view: "project_temp"

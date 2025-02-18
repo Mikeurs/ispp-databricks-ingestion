@@ -26,11 +26,11 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
     try:
         # Save DataFrame to a local Parquet file
         local_parquet_file = "temp.parquet"
-        df.to_parquet(local_parquet_file, engine="pyarrow",coerce_timestamps="us", index=False)
+        df.to_parquet(f"tmp/{local_parquet_file}", engine="pyarrow",coerce_timestamps="us", index=False)
 
         #Get Source and target counts
         source_rows = df.shape[0]
-        target_rows = len(pd.read_parquet(local_parquet_file))
+        target_rows = len(pd.read_parquet(f"tmp/{local_parquet_file}"))
 
         # Connect to Azure Blob Storage
         blob_service_client = BlobServiceClient.from_connection_string(connection_string)
@@ -38,7 +38,7 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
 
         if int(source_rows)==int(target_rows):
             # Upload the Parquet file to Azure Blob Storage
-            with open(local_parquet_file, "rb") as data:
+            with open(f"tmp/{local_parquet_file}", "rb") as data:
                 blob_client.upload_blob(data, overwrite=True)
 
             logger.info(f"Parquet file successfully uploaded to Azure Blob Storage: {blob_name}")
@@ -52,8 +52,8 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
         raise
     finally:
         # Clean up the local Parquet file
-        if os.path.exists(local_parquet_file):
-            os.remove(local_parquet_file)
+        if os.path.exists(f"tmp/{local_parquet_file}"):
+            os.remove(f"tmp/{local_parquet_file}")
 
 def copy_blob_to_archive(connection_string, container_name, blob_name,\
                                  archive_container_name, archive_blob_name):
