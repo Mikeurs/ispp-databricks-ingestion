@@ -9,6 +9,7 @@ import pandas as pd
 import pyodbc
 from azure.storage.blob import BlobServiceClient
 from databricks import sql
+from databricks.sdk.core import Config, oauth_service_principal
 
 
 logger = logging.getLogger("AZURE_BLOB")
@@ -171,7 +172,7 @@ def mssql_to_azure_wrapper(mssql_config, azure_config, sql_query, archive_config
         raise
 
 def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_path,\
-               server_hostname, http_path, access_token, exclude_columns=None):
+               server_hostname, http_path, sp_client_id, sp_client_secret, exclude_columns=None):
     """
     Merge function to merge data or truncate load.
     
@@ -180,9 +181,17 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
     """
     #Create temp view with a hash column
     try:
-        connection = sql.connect(server_hostname=server_hostname,
+
+        def credential_provider():
+            config = Config(
+                host = f"https://{server_hostname}",
+                client_id=sp_client_id,
+                client_secret=sp_client_secret)
+            return oauth_service_principal(config)
+            
+        connection =  sql.connect(server_hostname=server_hostname,
                                 http_path=http_path,
-                                access_token=access_token)
+                                credentials_provider = credential_provider)
         logger.info(f"Connection established for {server_hostname}")
         cursor = connection.cursor()
         # Ensure exclude_columns is a list
