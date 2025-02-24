@@ -6,7 +6,7 @@ stages:
 # only cache local items.
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-  PACKAGE_NAME: "dsdi_databricks_ingest"
+  PACKAGE_NAME: "ispp_databricks_ingest"
 
 # https://pip.pypa.io/en/stable/topics/caching/
 cache:

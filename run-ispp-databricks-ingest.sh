@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 # 1) An authfile with permission to pull the image must 
-#    exist at ~/authfiles/dsdi-databricks-ingest-auth.json 
+#    exist at ~/authfiles/ispp-databricks-ingest-auth.json 
 # 2) The fernet key file must exist at ~/.fernet_key.
 #
 # Usage: in dev environment, an argument must be supplied with
@@ -39,10 +39,10 @@ esac
 podman run --pull=always \
 --rm \
 --authfile ~/auth.json \
---name dsdi-databricks-ingest \
+--name ispp-databricks-ingest \
 --network host \
 --mount type=bind,source=/home/svc.rsvc@beigenecorp.net/.fernet_key,target=/.fernet_key  \
 -v /mnt/usrfiles:/mnt/usrfiles:rw \
 --userns=keep-id \
 --group-add keep-groups \
-gitlab-ea.beigenecorp.net:5050/dsoe_si/dsdi-databricks-ingestion:$TAG --log=INFO $ENVIRONMENT
+gitlab-ea.beigenecorp.net:5050/dsoe_si/ispp-databricks-ingestion:$TAG --log=INFO $ENVIRONMENT
