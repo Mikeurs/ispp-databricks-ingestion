@@ -14,7 +14,6 @@ workbench:
       path: "/sql/1.0/warehouses/6d2f6f31339a52e9"
       db_sp_client_id: "c8f9d387-2341-4c37-ba3c-ab58e2fabfc4"
       db_sp_client_secret: "dsdi_sp_key"
-      token: "dsdi_sp_key"
   queries:
     dmpp:
      - file: queries/data_quality_overview.sql
@@ -75,7 +74,8 @@ dev:
   dsdi_catalog:
       host: "adb-1291639392303336.16.azuredatabricks.net"
       path: "/sql/1.0/warehouses/6d2f6f31339a52e9"
-      token: "dsdicatalog_pw"
+      db_sp_client_id: "c8f9d387-2341-4c37-ba3c-ab58e2fabfc4"
+      db_sp_client_secret: "dsdi_sp_key"
   queries:
     dmpp:
      - file: queries/data_quality_overview.sql
@@ -136,7 +136,8 @@ test:
   dsdi_catalog:
       host: "adb-1619698721920304.4.azuredatabricks.net"
       path: "/sql/1.0/warehouses/86db407cc43967a3"
-      token: "dsdicatalog_pw"
+      db_sp_client_id: "c8f9d387-2341-4c37-ba3c-ab58e2fabfc4"
+      db_sp_client_secret: "dsdi_sp_key"
   queries:
     dmpp:
      - file: queries/data_quality_overview.sql
@@ -197,7 +198,8 @@ prod:
   dsdi_catalog:
       host: "adb-2731087909284099.19.azuredatabricks.net"
       path: "/sql/1.0/warehouses/e8fbfad73a0324c2"
-      token: "dsdicatalog_pw"
+      db_sp_client_id: "c8f9d387-2341-4c37-ba3c-ab58e2fabfc4"
+      db_sp_client_secret: "dsdi_sp_key"
   queries:
     dmpp:
      - file: queries/data_quality_overview.sql
