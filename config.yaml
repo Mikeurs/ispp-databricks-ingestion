@@ -143,7 +143,7 @@ test:
      - file: queries/data_quality_overview.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdival"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "val_dsdicatalog.dsdi_dmpp.data_quality_overview"
        table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
@@ -154,7 +154,7 @@ test:
      - file: queries/migration.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdival"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "val_dsdicatalog.dsdi_dmpp.migration"
        table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
@@ -165,7 +165,7 @@ test:
      - file: queries/milestone.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdival"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "val_dsdicatalog.dsdi_dmpp.milestone"
        table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
@@ -176,7 +176,7 @@ test:
      - file: queries/project.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdival"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "val_dsdicatalog.dsdi_dmpp.project"
        table_path: "/Volumes/val_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
@@ -205,7 +205,7 @@ prod:
      - file: queries/data_quality_overview.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdiprod"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "prod_dsdicatalog.dsdi_dmpp.data_quality_overview"
        table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/data_quality_overview.parquet"
@@ -216,7 +216,7 @@ prod:
      - file: queries/migration.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdiprod"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "prod_dsdicatalog.dsdi_dmpp.migration"
        table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/migration.parquet"
@@ -227,7 +227,7 @@ prod:
      - file: queries/milestone.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdiprod"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "prod_dsdicatalog.dsdi_dmpp.milestone"
        table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/milestone.parquet"
@@ -238,7 +238,7 @@ prod:
      - file: queries/project.sql
        container: "dsdi-volumes/dsdi_ingestion/dmpp"
        archive_container: "dsdi-volumes/dsdi_ingestion/dmpp/archive"
-       az_stroage_acc: "bgnedsdidev"
+       az_stroage_acc: "bgnedsdiprod"
        az_blob_key: "rtdca_azure_blob_key"
        target_table: "prod_dsdicatalog.dsdi_dmpp.project"
        table_path: "/Volumes/prod_dsdicatalog/dsdi_dmpp/dmpp_external/project.parquet"
