@@ -72,7 +72,8 @@ def orchestrate(config: dict, secrets: dict) -> None:
                                 parquet_path=query['table_path'],
                                 server_hostname=config['dsdi_catalog']["host"],
                                 http_path=config['dsdi_catalog']["path"],
-                                access_token=secrets[config['dsdi_catalog']["token"]],
+                                sp_client_id=config['dsdi_catalog']["db_sp_client_id"],
+                                sp_client_secret=secrets[config['dsdi_catalog']["db_sp_client_secret"]],
                                 exclude_columns=query['exclude_columns'])
                         query_status["query_count"] = 1
                         query_status.did_work()
