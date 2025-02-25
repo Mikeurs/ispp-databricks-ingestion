@@ -5,9 +5,9 @@ import logging
 import argparse
 import sys
 import yaml
-from dsdi_databricks_ingest import encrypted
-from dsdi_databricks_ingest import si_logging
-from dsdi_databricks_ingest.orchestrator import orchestrate
+from ispp_databricks_ingest import encrypted
+from ispp_databricks_ingest import si_logging
+from ispp_databricks_ingest.orchestrator import orchestrate
 
 logger = logging.getLogger("main")
 VERSION = "1.0.2"
@@ -17,8 +17,8 @@ def main() -> None:
     """Entry point for the application.
     Parses arguments, sets up logging, starts the orchestrator."""
     parser = argparse.ArgumentParser(
-        prog="dsdi_databricks_ingest",
-        description="An ETL process to support dsdi databricks",
+        prog="ispp_databricks_ingest",
+        description="An ETL process to support ispp databricks",
     )
     parser.add_argument(
         "environment",
@@ -52,7 +52,7 @@ def main() -> None:
 
     # Set up logging
     si_logging.setup(
-        "dsdi databricks Ingestion",
+        "ispp databricks Ingestion",
         dirpath=config["log_dir"],
         level=args.log,
         email_credentials=secrets["email_credentials"],

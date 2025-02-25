@@ -1,8 +1,0 @@
-SELECT  ROW_ID compound_row_id,
-	NAME AS COMPOUND,
-    'etl.user' AS ETL_BY,
-    SYSDATE AS ETL_AT
-FROM CTMS_CDA.V_S_PROD_INT
-WHERE TYPE = 'Compound'
-ORDER BY 1
- 

@@ -6,48 +6,13 @@ to parquet and upload to Azure Blob Storage
 import logging
 import os
 import pandas as pd
-import psycopg
 import pyodbc
-import oracledb
 from azure.storage.blob import BlobServiceClient
 from databricks import sql
+from databricks.sdk.core import Config, oauth_service_principal
 
 
 logger = logging.getLogger("AZURE_BLOB")
-
-def fetch_data_from_postgres(host, port, database, user, password, query):
-    """
-    Fetch data from PostgreSQL and return as a Pandas DataFrame.
-    
-    Parameters:
-        host (str): PostgreSQL host.
-        port (str): PostgreSQL port.
-        database (str): PostgreSQL database name.
-        user (str): PostgreSQL username.
-        password (str): PostgreSQL password.
-        query (str): SQL query to execute.
-    
-    Returns:
-        pd.DataFrame: DataFrame containing the query results.
-    """
-    try:
-        # Connect to PostgreSQL
-        conn = psycopg.connect(
-            host=host,
-            port=port,
-            dbname=database,
-            user=user,
-            password=password
-        )
-        # Execute query and load data into a DataFrame
-        df = pd.read_sql_query(query, conn)
-        return df
-    except Exception as e:
-        logger.warning(f"Error fetching data from PostgreSQL: {e}")
-        raise
-    finally:
-        if conn:
-            conn.close()
 
 def write_parquet_to_azure(df, connection_string, container_name, blob_name):
     """
@@ -62,11 +27,11 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
     try:
         # Save DataFrame to a local Parquet file
         local_parquet_file = "temp.parquet"
-        df.to_parquet(local_parquet_file, engine="pyarrow",coerce_timestamps="us", index=False)
+        df.to_parquet(f"tmp/{local_parquet_file}", engine="pyarrow",coerce_timestamps="us", index=False)
 
         #Get Source and target counts
         source_rows = df.shape[0]
-        target_rows = len(pd.read_parquet(local_parquet_file))
+        target_rows = len(pd.read_parquet(f"tmp/{local_parquet_file}"))
 
         # Connect to Azure Blob Storage
         blob_service_client = BlobServiceClient.from_connection_string(connection_string)
@@ -74,12 +39,13 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
 
         if int(source_rows)==int(target_rows):
             # Upload the Parquet file to Azure Blob Storage
-            with open(local_parquet_file, "rb") as data:
+            with open(f"tmp/{local_parquet_file}", "rb") as data:
                 blob_client.upload_blob(data, overwrite=True)
 
             logger.info(f"Parquet file successfully uploaded to Azure Blob Storage: {blob_name}")
         else:
-            logger.info(f"Parquet file not uploaded to Azure Blob Storage: {blob_name} due to count mismatch")
+            logger.info(f"Parquet file not uploaded to Azure Blob Storage:\
+                 {blob_name} due to count mismatch")
             raise ValueError ("Source row counts do not match target rows")
 
     except Exception as e:
@@ -87,8 +53,8 @@ def write_parquet_to_azure(df, connection_string, container_name, blob_name):
         raise
     finally:
         # Clean up the local Parquet file
-        if os.path.exists(local_parquet_file):
-            os.remove(local_parquet_file)
+        if os.path.exists(f"tmp/{local_parquet_file}"):
+            os.remove(f"tmp/{local_parquet_file}")
 
 def copy_blob_to_archive(connection_string, container_name, blob_name,\
                                  archive_container_name, archive_blob_name):
@@ -122,100 +88,6 @@ def copy_blob_to_archive(connection_string, container_name, blob_name,\
     except Exception as e:
         logger.warning(f"Error copying blob to archive: {e}")
         raise
-
-def postgres_to_azure_wrapper(postgres_config, azure_config, sql_query, archive_config=None):
-    """
-    Wrapper function to fetch data from PostgreSQL and upload to Azure Blob Storage.
-    
-    Parameters:
-        postgres_config (dict): Dictionary containing PostgreSQL connection details.
-        azure_config (dict): Dictionary containing Azure Blob Storage details.
-        sql_query (str): SQL query to execute on PostgreSQL.
-    """
-    try:
-        # If archive_config is provided, copy the blob to the archive location
-        if archive_config:
-            copy_blob_to_archive(
-                connection_string=azure_config["connection_string"],
-                container_name=azure_config["container_name"],
-                blob_name=azure_config["blob_name"],
-                archive_container_name=archive_config["archive_container_name"],
-                archive_blob_name=archive_config["archive_blob_name"]
-            )
-            logger.info("Blob successfully copied to archive location.")
-
-        # Fetch data from PostgreSQL
-        df = fetch_data_from_postgres(
-            host=postgres_config["host"],
-            port=postgres_config["port"],
-            database=postgres_config["database"],
-            user=postgres_config["user"],
-            password=postgres_config["password"],
-            query=sql_query
-        )
-        logger.info("Data fetched from PostgreSQL successfully.")
-
-        # Write the data to Azure Blob Storage as a Parquet file
-        write_parquet_to_azure(
-            df=df,
-            connection_string=azure_config["connection_string"],
-            container_name=azure_config["container_name"],
-            blob_name=azure_config["blob_name"]
-        )
-    except Exception as e:
-        logger.warning(f"An error occurred: {e}")
-        raise
-
-def fetch_data_from_oracle(host, port, service_name, user, password, query, gva):
-    """
-    Fetch data from Oracle and return as a Pandas DataFrame.
-    
-    Parameters:
-        host (str): Oracle host.
-        port (str): Oracle port.
-        database (str): Oracle database name.
-        user (str): Oracle username.
-        password (str): Oracle password.
-        query (str): SQL query to execute.
-    
-    Returns:
-        pd.DataFrame: DataFrame containing the query results.
-    """
-    try:
-        # Initialize oracle driver
-        oracledb.init_oracle_client(driver_name="Oracle")
-        # Set tuning parameters
-        oracledb.defaults.prefetchrows = int(
-            os.getenv("oracledb.defaults.prefetchrows", default="100")
-        )
-        oracledb.defaults.arraysize = int(
-            os.getenv("oracledb.defaults.arraysize", default="10000")
-        )
-
-        # Connect to Oracle
-        conn = oracledb.connect(
-            host=host,
-            port=port,
-            service_name=service_name,
-            user=user,
-            password=password,
-        )
-        cursor = conn.cursor()
-        gva_statement = f"BEGIN APPS.INIT_GVA('{gva}'  ,'', 'NA/Dummy'); END;"
-        cursor.execute(gva_statement)
-
-        # Execute query and load data into a DataFrame
-        result = cursor.execute(query)
-        df = pd.DataFrame(result.fetchall(), columns=[col[0] for col in cursor.description])
-        if df.shape[0] == 0:
-            raise RuntimeError(
-            "No data returned from oracle database")      
-        return df
-    except Exception as e:
-        logger.warning(f"Error fetching data from Oracle: {e}")
-        raise
-    finally:
-        conn.close()
 
 def fetch_data_from_mssql(host, database, user, password, query):
     """
@@ -256,50 +128,6 @@ def fetch_data_from_mssql(host, database, user, password, query):
     finally:
         if conn:
             conn.close()
-
-def oracle_to_azure_wrapper(oracle_config, azure_config, sql_query, gva, archive_config=None):
-    """
-    Wrapper function to fetch data from PostgreSQL and upload to Azure Blob Storage.
-    
-    Parameters:
-        oracle_config (dict): Dictionary containing Oracle connection details.
-        azure_config (dict): Dictionary containing Azure Blob Storage details.
-        sql_query (str): SQL query to execute on Oracle.
-    """
-    try:
-        # If archive_config is provided, copy the blob to the archive location
-        if archive_config:
-            copy_blob_to_archive(
-                connection_string=azure_config["connection_string"],
-                container_name=azure_config["container_name"],
-                blob_name=azure_config["blob_name"],
-                archive_container_name=archive_config["archive_container_name"],
-                archive_blob_name=archive_config["archive_blob_name"]
-            )
-            logger.info("Blob successfully copied to archive location.")
-
-        # Fetch data from Oracle
-        df = fetch_data_from_oracle(
-            host=oracle_config["host"],
-            port=oracle_config["port"],
-            service_name=oracle_config["service_name"],
-            user=oracle_config["user"],
-            password=oracle_config["password"],
-            query=sql_query,
-            gva = gva
-        )
-        logger.info("Data fetched from Oracle successfully.")
-
-        # Write the data to Azure Blob Storage as a Parquet file
-        write_parquet_to_azure(
-            df=df,
-            connection_string=azure_config["connection_string"],
-            container_name=azure_config["container_name"],
-            blob_name=azure_config["blob_name"]
-        )
-    except Exception as e:
-        logger.warning(f"An error occurred: {e}")
-        raise
 
 def mssql_to_azure_wrapper(mssql_config, azure_config, sql_query, archive_config=None):
     """
@@ -343,13 +171,27 @@ def mssql_to_azure_wrapper(mssql_config, azure_config, sql_query, archive_config
         logger.warning(f"An error occurred: {e}")
         raise
 
-def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_path, server_hostname,\
-                                         http_path, access_token, exclude_columns=None):
+def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_path,\
+               server_hostname, http_path, sp_client_id, sp_client_secret, exclude_columns=None):
+    """
+    Merge function to merge data or truncate load.
+    
+    Parameters:
+        
+    """
     #Create temp view with a hash column
-    try:    
-        connection = sql.connect(server_hostname=server_hostname,
+    try:
+
+        def credential_provider():
+            config = Config(
+                host = f"https://{server_hostname}",
+                client_id=sp_client_id,
+                client_secret=sp_client_secret)
+            return oauth_service_principal(config)
+            
+        connection =  sql.connect(server_hostname=server_hostname,
                                 http_path=http_path,
-                                access_token=access_token)
+                                credentials_provider = credential_provider)
         logger.info(f"Connection established for {server_hostname}")
         cursor = connection.cursor()
         # Ensure exclude_columns is a list
@@ -363,14 +205,14 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
             SELECT * FROM parquet.`{parquet_path}`
         """
         cursor.execute(load_sql)
-        logger.info(f"Temp view {temp_view_name} is created successfully")
-        
+        logger.info(f"Temp view {temp_view_name} is created successfully")        
         # Generate hash column excluding specified columns
         all_columns_sql = f"DESCRIBE {temp_view_name}"
         columns_info = cursor.execute(all_columns_sql)
         columns = [column[0] for column in columns_info.fetchall()]
         included_columns = [col for col in columns if col not in exclude_columns]
-        hash_expr = "SHA2(CONCAT_WS(',', " + ", ".join([f"COALESCE(CAST({col} AS STRING), '')" for col in included_columns]) + "), 256)"
+        hash_expr = "SHA2(CONCAT_WS(',', " + ", "\
+            .join([f"COALESCE(CAST({col} AS STRING), '')" for col in included_columns]) + "), 256)"
         #Create temporary view with the hash column
         hash_sql = f"""
             CREATE OR REPLACE TEMPORARY VIEW {temp_view_name}_with_hash AS 
@@ -385,7 +227,7 @@ def merge_data_with_hash_sql(temp_view_name, target_table, merge_key, parquet_pa
             truncate_statement = f"TRUNCATE TABLE {target_table}"
             cursor.execute(truncate_statement)
             logger.info(f"Target table {target_table} truncated")
-            insert_statement = f"INSERT INTO {target_table} SELECT * FROM {temp_view_name}_with_hash"
+            insert_statement=f"INSERT INTO {target_table} SELECT * FROM {temp_view_name}_with_hash"
             cursor.execute(insert_statement)
             logger.info(f"Data inserted into table {target_table}")
         else:
