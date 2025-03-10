@@ -21,5 +21,7 @@ restricted,
 obsoleted,
 plan_extra_date,
 external_data_inclusion,
-planned_ext_data_date
+planned_ext_data_date,
+duration_cal_days,
+duration_work_days
 FROM dmpp_prod.milestone
