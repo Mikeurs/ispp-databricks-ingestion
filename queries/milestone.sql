@@ -1,5 +1,5 @@
 SELECT 
-study_number_id,
+study_numbe,
 study_number,
 milestone_num,
 milestone,
