@@ -45,5 +45,10 @@ updated_by,
 locked,
 restricted,
 obsoleted,
-ldr
+ldr,
+irc_used,
+irc_vendor,
+other_irc_vendor,
+study_tier,
+listing_release_date
 FROM dmpp_prod.project
