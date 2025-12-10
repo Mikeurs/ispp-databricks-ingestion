@@ -50,5 +50,13 @@ irc_used,
 irc_vendor,
 other_irc_vendor,
 study_tier,
-listing_release_date
+listing_release_date,
+compound_name_ctms,
+indication_form_ctms,
+metrics_contacts,
+exdata_contacts,
+ppd_contacts,
+gcds_contacts,
+db_unlock,
+unlock_reason
 FROM dmpp_prod.project
