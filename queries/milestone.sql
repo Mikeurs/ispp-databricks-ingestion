@@ -1,5 +1,4 @@
 SELECT 
-'' as study_number_id,
 study_number,
 milestone_num,
 milestone,
@@ -9,8 +8,6 @@ filing_extract,
 cutoff_date,
 extra_date,
 completed,
-'' as delay,
-'' as note,
 id,
 created_at,
 updated_at,
@@ -23,5 +20,7 @@ plan_extra_date,
 external_data_inclusion,
 planned_ext_data_date,
 duration_cal_days,
-duration_work_days
+duration_work_days,
+is_key_milestone,
+product_involved_studies
 FROM dmpp_prod.milestone

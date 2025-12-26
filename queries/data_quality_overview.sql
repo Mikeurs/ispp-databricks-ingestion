@@ -25,5 +25,6 @@ created_by,
 updated_by,
 locked,
 restricted,
-obsoleted
+obsoleted,
+critical_tmf_finding_count
 FROM dmpp_prod.data_quality_overview
